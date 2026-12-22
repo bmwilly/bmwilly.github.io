@@ -56,7 +56,11 @@ task: Available tasks for this project:
 
 ## Snapshot refresh (GitHub Actions)
 
-The homepage widgets read committed `_data` JSON. There is no machine crontab. Each snapshot workflow under [`.github/workflows/`](.github/workflows/) is the schedule: GitHub Actions starts it on a hosted `ubuntu-latest` runner (`on.schedule` cron in that YAML), then the job commits and pushes if the file changed. Those commits use `GITHUB_TOKEN`, which does not start other `push` workflows, so [`.github/workflows/jekyll-gh-pages.yml`](.github/workflows/jekyll-gh-pages.yml) also listens for `workflow_run` after the snapshot jobs and rebuilds the site. Inspect or run workflows from the repo **Actions** tab (`workflow_dispatch` for a one-off). GitHub may delay or skip scheduled jobs on idle public repos.
+The homepage widgets read committed `_data` JSON. There is no machine crontab. Each snapshot workflow under [`.github/workflows/`](.github/workflows/) is the schedule: GitHub Actions starts it on a hosted `ubuntu-latest` runner (`on.schedule` cron in that YAML), then the job commits and pushes if the file changed. Those commits use `GITHUB_TOKEN`, which does not start other `push` workflows, so [`.github/workflows/jekyll-gh-pages.yml`](.github/workflows/jekyll-gh-pages.yml) also listens for `workflow_run` after the snapshot jobs and the Dependabot alert remediation job and rebuilds the site. Inspect or run workflows from the repo **Actions** tab (`workflow_dispatch` for a one-off). GitHub may delay or skip scheduled jobs on idle public repos.
+
+## Dependabot alert remediation (GitHub Actions)
+
+Open Dependabot alerts are patched by [`.github/workflows/remediate-dependabot-alerts.yml`](.github/workflows/remediate-dependabot-alerts.yml) (`15 7 * * *`, 07:15 UTC daily) via [`scripts/remediate_dependabot_alerts.sh`](scripts/remediate_dependabot_alerts.sh). Hosted Dependabot bundler jobs have been timing out, and Dependabot security updates are off, so weekly version-update PRs are not closing these alerts. The job reads open alerts, runs `bundle lock --update` for each patched Ruby gem with the repo Bundler, rebuilds Jekyll, and commits `Gemfile.lock` if it changed. That commit uses `GITHUB_TOKEN`, so Pages rebuilds through the same `workflow_run` path as the snapshot jobs. The job fails if an alert is outside RubyGems, has no patched version, or Bundler cannot reach the patched version.
 
 ## Lichess ratings snapshot
 

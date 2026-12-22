@@ -13,13 +13,14 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-  # Snapshot workflows commit with GITHUB_TOKEN, which does not create a
-  # follow-on push workflow. Rebuild after those jobs so the homepage
-  # widgets pick up the new _data JSON.
+  # Snapshot and alert-remediation workflows commit with GITHUB_TOKEN, which
+  # does not create a follow-on push workflow. Rebuild after those jobs so
+  # Pages picks up the new _data JSON or Gemfile.lock.
   workflow_run:
     workflows:
       - Snapshot Lichess rating history
       - Snapshot Last.fm top charts
+      - Remediate Dependabot alerts
     types:
       - completed
 
