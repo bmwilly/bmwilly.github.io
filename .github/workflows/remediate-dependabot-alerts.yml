@@ -1,0 +1,57 @@
+# Patch gems named in open Dependabot alerts with the repo Bundler.
+# Hosted Dependabot bundler jobs have been timing out, and security updates
+# are off, so weekly version-update PRs are not closing these alerts.
+# This GitHub Actions workflow is the cron (hosted ubuntu-latest runner).
+name: Remediate Dependabot alerts
+
+on:
+  schedule:
+    # GitHub Actions schedule: daily 07:15 UTC (after the 06:30 Last.fm slot)
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  vulnerability-alerts: read
+
+concurrency:
+  group: remediate-dependabot-alerts
+  cancel-in-progress: false
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: false
+
+      - name: Install dependencies
+        run: bundle install
+
+      - name: Patch gems from open Dependabot alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/remediate_dependabot_alerts.sh
+          scripts/remediate_dependabot_alerts.sh
+
+      - name: Commit lockfile if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Gemfile.lock
+          if git diff --staged --quiet; then
+            echo "Gemfile.lock unchanged"
+            exit 0
+          fi
+          git commit -m "fix: patch gems from open Dependabot alerts"
+          git push

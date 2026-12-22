@@ -64,7 +64,7 @@ bundle exec jekyll build      # Build the site
 
 ### Deployment
 
-The site deploys automatically to GitHub Pages when changes are pushed to the main branch. The `github-pages` gem keeps local development aligned with GitHub Pages. Snapshot workflows commit `_data` JSON; `jekyll-gh-pages.yml` also rebuilds via `workflow_run` after those jobs (their `GITHUB_TOKEN` pushes do not trigger other `push` workflows).
+The site deploys automatically to GitHub Pages when changes are pushed to the main branch. The `github-pages` gem keeps local development aligned with GitHub Pages. Snapshot workflows commit `_data` JSON and the Dependabot alert remediation workflow commits `Gemfile.lock`; `jekyll-gh-pages.yml` also rebuilds via `workflow_run` after those jobs (their `GITHUB_TOKEN` pushes do not trigger other `push` workflows).
 
 ### Homepage snapshots
 
